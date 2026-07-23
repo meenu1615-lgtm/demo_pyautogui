@@ -1,19 +1,18 @@
 from fastapi import FastAPI
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
-from typing import Union
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
 
 app = FastAPI(
-    title="Calculator API"
+    title="Calculator API",
 description="simple calculator API that performs basic arithmetic operations.",
     version="1.0.0",
 )
 #pydantic model for request body    
 class CalculationRequest(BaseModel):
-    num: float
-    b: float
-    operation: str= Query(..., description="The operation to perform: add, subtract, multiply, divide")
+    num1: float
+    num2: float
+    operation: str
 class CalculationResponse(BaseModel):
     num1: float
     num2: float
@@ -21,7 +20,7 @@ class CalculationResponse(BaseModel):
     result: float
     message: str = "Calculation successful"
 #routes
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class= HTMLResponse)
 def home():
     return """
     <h1>Welcome to the Calculator API</h1>
@@ -33,26 +32,26 @@ def calculate(data: CalculationRequest):
     num2 = data.num2
     op = data.operation.lower()
 
-if op == "add":
+    if op == "add":
         result = num1 + num2
         message = f"Result of addition: {result}"
-elif op == "subtract":
+    elif op == "subtract":
         result = num1 - num2
         message = f"Result of subtraction: {result}"
-elif op == "multiply":
+    elif op == "multiply":
         result = num1 * num2
         message = f"Result of multiplication: {result}"
-elif op == "divide":
+    elif op == "divide":
         if num2 == 0:
             raise HTTPException(status_code=400, detail="Division by zero is not allowed.")
         result = num1 / num2
         message = f"Result of division: {result}"
-else:
+    else:
         raise HTTPException(
              status_code=400, 
              detail="Invalid operation. Please use 'add', 'subtract', 'multiply', or 'divide'."
         )
-return CalculationResponse(
+    return CalculationResponse(
      num1=num1,
      num2=num2, 
      operation=op,
@@ -79,14 +78,7 @@ def divide(a: float, b: float):
     return {"result": a / b}
 calculations_history = []
 
-app.post("/calculate")
-def calculate(data: CalculationRequest):
-     result = calculate(data)
-
-     calculations_history.append(result)
-
-     return result
-app.get("/history")
+@app.get("/history")
 def get_history():
     return{
          "total calculations": len(calculations_history),
